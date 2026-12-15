@@ -2,8 +2,11 @@ package com.skillbridge.services;
 
 import com.skillbridge.entity.Category;
 import com.skillbridge.entity.Skill;
+import com.skillbridge.exception.ConflictException;
 import com.skillbridge.repository.CategoryRepository;
+import com.skillbridge.repository.OfferRepository;
 import com.skillbridge.repository.SkillRepository;
+import com.skillbridge.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,9 +23,17 @@ public class SkillService {
     private final SkillRepository skillRepository;
     private final CategoryRepository categoryRepository; // nécessaire pour vérifier la catégorie
 
-    public SkillService(SkillRepository skillRepository, CategoryRepository categoryRepository) {
-        this.skillRepository = skillRepository;
-        this.categoryRepository = categoryRepository;
+    private final OfferRepository offerRepository;
+    private final UserRepository userRepository;
+
+    public SkillService(SkillRepository skillRepository,
+                        CategoryRepository categoryRepository,
+                        UserRepository userRepository,
+                        OfferRepository offerRepository) {
+              this.skillRepository = skillRepository;
+              this.categoryRepository = categoryRepository;
+              this.userRepository = userRepository;
+              this.offerRepository = offerRepository;
     }
 
     // ------------------------------------------------------------------
@@ -94,5 +105,8 @@ public class SkillService {
     public void deleteSkill(Long id) {
         Skill existing = getSkillById(id);
         skillRepository.delete(existing);
+        if (offerRepository.existsBySkillId(id)) {
+            throw new ConflictException("Cette compétence est utilisée par des offres");
+        }
     }
 }

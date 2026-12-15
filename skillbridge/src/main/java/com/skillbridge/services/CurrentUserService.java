@@ -1,5 +1,6 @@
 package com.skillbridge.services;
 
+import com.skillbridge.entity.Role;
 import com.skillbridge.entity.User;
 import com.skillbridge.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -32,5 +33,13 @@ public class CurrentUserService {
         if (!getCurrentUser().getId().equals(ownerId)) {
             throw new AccessDeniedException("This resource does not belong to you");
         }
+    }
+    // Renvoie l'utilisateur connecté, à condition qu'il soit Mentor
+    public User getCurrentMentor() {
+        User user = getCurrentUser();
+        if (user.getRole() != Role.MENTOR) {
+            throw new AccessDeniedException("Réservé aux Mentors");
+        }
+        return user;
     }
 }
