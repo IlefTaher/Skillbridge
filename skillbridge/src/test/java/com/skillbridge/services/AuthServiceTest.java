@@ -1,4 +1,4 @@
-package com.skillbridge;
+package com.skillbridge.services;
 
 import com.skillbridge.dtos.RegisterRequest;
 import com.skillbridge.entity.Role;
@@ -7,7 +7,6 @@ import com.skillbridge.exception.BadRequestException;
 import com.skillbridge.exception.ConflictException;
 import com.skillbridge.repository.UserRepository;
 import com.skillbridge.security.JwtService;
-import com.skillbridge.services.AuthService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -23,7 +22,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
-
     @Mock UserRepository userRepository;
     @Mock PasswordEncoder passwordEncoder;
     @Mock AuthenticationManager authenticationManager;

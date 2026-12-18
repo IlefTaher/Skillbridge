@@ -1,13 +1,10 @@
 package com.skillbridge;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class SkillbridgeApplicationTests {
+class SkillbridgeApplicationTests extends AbstractIntegrationTest {
 
 	@Test
 	void contextLoads() {
 	}
-
 }

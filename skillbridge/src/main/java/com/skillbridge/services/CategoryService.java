@@ -1,7 +1,12 @@
 package com.skillbridge.services;
 
+import com.skillbridge.dtos.CategoryRequest;
+import com.skillbridge.dtos.CategoryResponse;
 import com.skillbridge.entity.Category;
+import com.skillbridge.exception.ConflictException;
+import com.skillbridge.exception.NotFoundException;
 import com.skillbridge.repository.CategoryRepository;
+import com.skillbridge.repository.SkillRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,18 +16,23 @@ import java.util.List;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final SkillRepository skillRepository;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository, SkillRepository skillRepository) {
         this.categoryRepository = categoryRepository;
+        this.skillRepository = skillRepository;
     }
 
     @Transactional
-    public Category createCategory(Category category) {
-        // Règle métier : pas deux catégories avec le même nom
-        if (categoryRepository.existsByName(category.getName())) {
-            throw new IllegalArgumentException("Cette catégorie existe déjà");
+    public CategoryResponse create(CategoryRequest request) {
+        String name = request.name().trim();
+        // R-CAT-01 : pas deux catégories avec le même nom (casse ignorée)
+        if (categoryRepository.existsByNameIgnoreCase(name)) {
+            throw new ConflictException("Cette catégorie existe déjà");
         }
-        return categoryRepository.save(category);
+        Category category = new Category();
+        category.setName(name);
+        return CategoryResponse.from(categoryRepository.save(category));
     }
 
     @Transactional(readOnly = true)
@@ -32,21 +42,34 @@ public class CategoryService {
 
     @Transactional(readOnly = true)
     public Category getCategoryById(Long id) {
-        return categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Catégorie introuvable : " + id));
+        return getOrThrow(id);
     }
 
     @Transactional
-    public Category updateCategory(Long id, Category updatedCategory) {
-        Category existing = getCategoryById(id);
-        existing.setName(updatedCategory.getName());
-        existing.setDescription(updatedCategory.getDescription());
-        return categoryRepository.save(existing);
+    public CategoryResponse update(Long id, CategoryRequest request) {
+        Category existing = getOrThrow(id);
+        String name = request.name().trim();
+        // R-CAT-01 : le nom ne doit pas appartenir à une AUTRE catégorie
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new ConflictException("Cette catégorie existe déjà");
+        }
+        existing.setName(name);
+        // Pas de save() : la catégorie est gérée par la transaction
+        return CategoryResponse.from(existing);
     }
 
     @Transactional
-    public void deleteCategory(Long id) {
-        Category existing = getCategoryById(id);
+    public void delete(Long id) {
+        Category existing = getOrThrow(id);
+        // R-CAT-04 : on ne supprime pas une catégorie qui contient encore des compétences
+        if (skillRepository.existsByCategoryId(id)) {
+            throw new ConflictException("Cette catégorie contient des compétences");
+        }
         categoryRepository.delete(existing);
+    }
+
+    private Category getOrThrow(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Catégorie introuvable"));
     }
 }

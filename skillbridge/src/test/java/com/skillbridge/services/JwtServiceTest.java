@@ -1,4 +1,4 @@
-package com.skillbridge;
+package com.skillbridge.services;
 
 import com.skillbridge.security.JwtService;
 import org.junit.jupiter.api.Test;

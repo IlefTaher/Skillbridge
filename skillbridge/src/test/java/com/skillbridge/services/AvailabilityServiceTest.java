@@ -28,9 +28,11 @@ import static org.mockito.Mockito.*;
 class AvailabilityServiceTest {
 
     @Mock AvailabilityRepository availabilityRepository;
-    @Mock CurrentUserService currentUserService;
+    @Mock
+    CurrentUserService currentUserService;
 
-    @InjectMocks AvailabilityService availabilityService;
+    @InjectMocks
+    AvailabilityService availabilityService;
 
     private User mentor(Long id) {
         User mentor = new User();

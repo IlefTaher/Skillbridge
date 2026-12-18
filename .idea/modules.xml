@@ -2,7 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/skillbridge.iml" filepath="$PROJECT_DIR$/.idea/skillbridge.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/Skillbridge.iml" filepath="$PROJECT_DIR$/.idea/Skillbridge.iml" />
+      <module fileurl="file://$PROJECT_DIR$/skillbridge/skillbridge.iml" filepath="$PROJECT_DIR$/skillbridge/skillbridge.iml" />
     </modules>
   </component>
 </project>

@@ -13,30 +13,31 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
-import static org.hibernate.internal.util.ExceptionHelper.doThrow;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.testng.Assert.assertThrows;
 
 @ExtendWith(MockitoExtension.class)
 class OfferServiceTest {
 
     @Mock OfferRepository offerRepository;
     @Mock SkillRepository skillRepository;
-    @Mock CurrentUserService currentUserService;
+    @Mock
+    CurrentUserService currentUserService;
 
-    @InjectMocks OfferService offerService;
+    @InjectMocks
+    OfferService offerService;
 
     private Skill sql() {
         Category category = new Category();
         category.setName("Database");
         Skill skill = new Skill();
-        skill.setId(1L);
+        ReflectionTestUtils.setField(skill, "id", 1L);
         skill.setName("SQL");
         skill.setCategory(category);
         return skill;
@@ -44,7 +45,7 @@ class OfferServiceTest {
 
     private User mentor(Long id, Skill... skills) {
         User mentor = new User();
-        mentor.setId(id);
+        ReflectionTestUtils.setField(mentor, "id", id);
         mentor.setRole(Role.MENTOR);
         for (Skill skill : skills) {
             mentor.getSkills().add(skill);
@@ -124,6 +125,7 @@ class OfferServiceTest {
         offer.setMentor(other);
         when(currentUserService.getCurrentMentor()).thenReturn(mentor(1L, sql()));
         when(offerRepository.findById(5L)).thenReturn(Optional.of(offer));
+        // requireOwner est une méthode void : on utilise doThrow(...).when(...)
         doThrow(new AccessDeniedException("Cette ressource ne vous appartient pas"))
                 .when(currentUserService).requireOwner(2L);
 

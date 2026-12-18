@@ -1,5 +1,6 @@
 package com.skillbridge.entity;
-
+import java.util.HashSet;
+import java.util.Set;
 import jakarta.persistence.*;
 
 @Entity
@@ -33,7 +34,6 @@ public class User {
 
     private String university;
 
-    private String skills;
 
     private boolean enabled = true;
 
@@ -101,13 +101,14 @@ public class User {
         this.university = university;
     }
 
-    public String getSkills() {
-        return skills;
-    }
+    @ManyToMany
+    @JoinTable(name = "mentor_skills",
+            joinColumns = @JoinColumn(name = "mentor_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id"))
+    private Set<Skill> skills = new HashSet<>();
 
-    public void setSkills(String skills) {
-        this.skills = skills;
-    }
+    public Set<Skill> getSkills() { return skills; }
+    public void setSkills(Set<Skill> skills) { this.skills = skills; }
 
     public Role getRole() {
         return role;
